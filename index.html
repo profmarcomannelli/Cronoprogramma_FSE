@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cronoprogramma Finanziamenti Europei — Versione Ufficiale</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f8f7f4;color:#2c2c2a;padding:1.5rem;font-size:13px}
+h1{font-size:17px;font-weight:500;margin-bottom:1.25rem}
+.tabs{display:flex;margin-bottom:1.25rem;border:0.5px solid #d3d1c7;border-radius:10px;overflow:hidden;width:fit-content}
+.tab{padding:8px 22px;font-size:13px;cursor:pointer;background:#fff;color:#5f5e5a;border:none}
+.tab:hover{background:#f1efe8}
+.tab.active{background:#2c2c2a;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.stat{background:#fff;border-radius:8px;padding:.75rem 1rem;border:0.5px solid #d3d1c7}
+.stat-label{font-size:11px;color:#5f5e5a;margin-bottom:4px}
+.stat-val{font-size:22px;font-weight:500}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.toolbar select,.toolbar input{font-size:13px;padding:6px 10px;border-radius:8px;border:0.5px solid #b4b2a9;background:#fff;color:#2c2c2a;height:34px}
+.btn{font-size:12px;padding:6px 12px;border-radius:8px;border:0.5px solid #b4b2a9;background:#fff;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f1efe8}
+.btn-danger{color:#A32D2D}
+
+/* TABELLA */
+.tbl-wrap{overflow-x:auto;border:0.5px solid #d3d1c7;border-radius:12px;background:#fff}
+table.main{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+table.main th{background:#f1efe8;padding:8px 10px;text-align:left;font-weight:500;font-size:11px;color:#5f5e5a;border-bottom:0.5px solid #d3d1c7;white-space:nowrap}
+table.main td{padding:6px 8px;border-bottom:0.5px solid #f1efe8;vertical-align:middle}
+table.main tr:last-child td{border-bottom:none}
+table.main tr:hover td{background:#faf9f7}
+.col-proj{width:18%}.col-fase{width:22%}.col-ini{width:10%}.col-scad{width:10%}.col-stato{width:13%}.col-note{width:27%}
+.stato-sel{font-size:11px;padding:3px 6px;border-radius:6px;border:0.5px solid #b4b2a9;background:#fff;width:100%}
+.date-in,.note-in{font-size:11px;padding:3px 5px;border-radius:6px;border:0.5px solid #b4b2a9;background:#fff;width:100%}
+.scad-past{border-color:#f09595!important;color:#A32D2D}
+.scad-soon{border-color:#FAC775!important;color:#854F0B}
+.sub{color:#888780;font-size:11px}
+.proj-badge{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.bp1{background:#EEEDFE;color:#3C3489}.bp2{background:#E1F5EE;color:#085041}
+.bp3{background:#FAEEDA;color:#633806}.bp4{background:#E6F1FB;color:#0C447C}
+.bp5{background:#FBEAF0;color:#72243E}.bp6{background:#EAF3DE;color:#27500A}
+
+/* GANTT - barre come overlay assoluti sopra le righe per evitare disallineamenti */
+.gantt-outer{border:0.5px solid #d3d1c7;border-radius:12px;overflow:hidden;background:#fff}
+.gantt-scroll{overflow-x:auto;position:relative}
+table.gtbl{border-collapse:collapse;table-layout:fixed;font-size:11px}
+table.gtbl th{background:#f1efe8;border-bottom:1px solid #d3d1c7;font-weight:500;font-size:10px;color:#5f5e5a;white-space:nowrap;text-align:center;padding:7px 6px}
+table.gtbl td{padding:5px 8px;border-bottom:0.5px solid #f1efe8;vertical-align:middle;height:32px}
+table.gtbl th.cn{text-align:left}
+table.gtbl td.cn{text-align:left;white-space:normal;word-break:break-word;border-right:0.5px solid #d3d1c7}
+table.gtbl th.cn{border-right:0.5px solid #d3d1c7}
+table.gtbl td.cs,table.gtbl th.cs{border-right:1px solid #c8c6bc;text-align:center}
+table.gtbl td.cm,table.gtbl th.cm{padding:0;border-right:0.5px solid #ede9e3;position:relative;box-sizing:border-box}
+tr.gpr{background:#f8f7f4;cursor:pointer}
+tr.gpr td{border-bottom:1px solid #d3d1c7;font-weight:500}
+tr.gpr:hover td{background:#eeede8!important}
+tr.gfr td{background:#fff}
+tr.gfr:hover td{background:#faf9f7!important}
+/* Overlay barre: un singolo contenitore assoluto sopra ogni riga */
+.bar-ov{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;overflow:hidden}
+.bar-abs{position:absolute;height:16px;border-radius:4px;min-width:3px;pointer-events:auto;cursor:default}
+.bar-abs.summary{height:8px;opacity:.4}
+.tday{position:absolute;top:0;bottom:0;width:2px;background:#c0392b;opacity:.85;pointer-events:none;z-index:5}
+.tog{font-size:9px;color:#888;transition:transform .18s;display:inline-block;width:12px;cursor:pointer}
+.tog.open{transform:rotate(90deg)}
+.sb{display:inline-block;font-size:10px;font-weight:500;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.sb-ni{background:#F1EFE8;color:#444441}
+.sb-ic{background:#FAEEDA;color:#633806}
+.sb-co{background:#EAF3DE;color:#27500A}
+.sb-ir{background:#FCEBEB;color:#791F1F}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:.75rem;align-items:center}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#5f5e5a}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.section{display:none}.section.active{display:block}
+</style>
+</head>
+<body>
+
+<!-- GATE PASSWORD (leggera, scoraggia i curiosi) -->
+<div id="passGate" style="position:fixed;inset:0;background:#f8f7f4;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:14px;padding:40px;max-width:380px;width:100%;border:0.5px solid #d3d1c7;box-shadow:0 8px 30px rgba(0,0,0,.06);text-align:center">
+    <div style="font-size:32px;margin-bottom:8px">🔒</div>
+    <h2 style="margin:0 0 6px 0;font-size:18px;font-weight:500;color:#2c2c2a">Area riservata</h2>
+    <p style="margin:0 0 22px 0;font-size:12px;color:#5f5e5a">Cronoprogramma Finanziamenti Europei</p>
+    <input id="passIn" type="password" placeholder="Password" autofocus
+      style="width:100%;padding:11px 14px;font-size:14px;border:0.5px solid #b4b2a9;border-radius:8px;background:#faf9f7;outline:none;margin-bottom:10px"
+      onkeydown="if(event.key==='Enter')checkPass()">
+    <button onclick="checkPass()" style="width:100%;padding:11px;font-size:13px;background:#2c2c2a;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:500">Entra</button>
+    <p id="passErr" style="margin:10px 0 0 0;font-size:11px;color:#A32D2D;min-height:14px"></p>
+  </div>
+</div>
+
+<!-- CONTENUTO (visibile dopo password) -->
+<div id="appContent" style="display:none">
+<h1>Cronoprogramma — Finanziamenti Europei <span style="background:#97C459;color:#fff;font-size:11px;padding:3px 10px;border-radius:10px;vertical-align:middle;margin-left:8px;font-weight:500">VERSIONE UFFICIALE</span></h1>
+<div class="stats">
+  <div class="stat"><div class="stat-label">Totale attività</div><div class="stat-val" id="st-tot">0</div></div>
+  <div class="stat"><div class="stat-label">Completate</div><div class="stat-val" id="st-co" style="color:#3B6D11">0</div></div>
+  <div class="stat"><div class="stat-label">In corso</div><div class="stat-val" id="st-ic" style="color:#854F0B">0</div></div>
+  <div class="stat"><div class="stat-label">Scad. passate</div><div class="stat-val" id="st-ir" style="color:#A32D2D">0</div></div>
+</div>
+
+<!-- GANTT -->
+<div id="section-gantt" class="section active">
+  <div class="toolbar">
+    <select id="gFiltProg"><option value="">Tutti i progetti</option></select>
+    <select id="gFiltStato"><option value="">Tutti gli stati</option>
+      <option>Non iniziato</option><option>In corso</option>
+      <option>Completato</option><option>In ritardo</option></select>
+    <button class="btn" onclick="expandAll()">▼ Espandi tutto</button>
+    <button class="btn" onclick="collapseAll()">▲ Comprimi tutto</button>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><span class="dot" style="background:#AFA9EC"></span>PNRR DM219</div>
+    <div class="legend-item"><span class="dot" style="background:#5DCAA5"></span>PON Formazione</div>
+    <div class="legend-item"><span class="dot" style="background:#EF9F27"></span>PON Estate 2025</div>
+    <div class="legend-item"><span class="dot" style="background:#85B7EB"></span>PON Estate 2026</div>
+    <div class="legend-item"><span class="dot" style="background:#ED93B1"></span>FESR Laboratori</div>
+    <div class="legend-item"><span class="dot" style="background:#97C459"></span>POC Dispositivi</div>
+    <div class="legend-item" style="margin-left:8px">
+      <span style="display:inline-block;width:3px;height:12px;background:#c0392b;border-radius:1px;margin-right:2px"></span>Oggi
+    </div>
+  </div>
+  <div class="gantt-outer">
+    <div class="gantt-scroll">
+      <table class="gtbl" id="gtbl"></table>
+    </div>
+  </div>
+  <p style="text-align:center;font-size:11px;color:#888;margin-top:14px">
+    Ultimo aggiornamento: <span id="lastUpdate"></span> · Sola lettura
+  </p>
+</div>
+
+</div><!-- /appContent -->
+
+<script>
+// =============================================================
+// PASSWORD GATE — modifica la stringa qui sotto per cambiare password
+// Non è sicurezza vera (è leggibile in chiaro), serve solo a
+// scoraggiare i visitatori occasionali.
+// =============================================================
+const PASSWORD = "cronoprogramma2026";
+
+function checkPass(){
+  const v=document.getElementById('passIn').value;
+  if(v===PASSWORD){
+    document.getElementById('passGate').style.display='none';
+    document.getElementById('appContent').style.display='block';
+    try{sessionStorage.setItem('cronoAuth','1');}catch(e){}
+    initApp();
+  } else {
+    document.getElementById('passErr').textContent='Password errata';
+    document.getElementById('passIn').select();
+  }
+}
+// Se già autenticato in questa sessione del browser, salta il gate
+try{
+  if(sessionStorage.getItem('cronoAuth')==='1'){
+    document.getElementById('passGate').style.display='none';
+    document.getElementById('appContent').style.display='block';
+    window.__skipGate=true;
+  }
+}catch(e){}
+</script>
+
+<script>
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const MESI=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+const CN=230, CS=100, MW=90;
+
+const PC={
+  "PNRR DM219 SNODI FORMATIVI":{bar:"#AFA9EC"},
+  "PON FORMAZIONE DOCENTI":    {bar:"#5DCAA5"},
+  "PON ESTATE 2025":           {bar:"#EF9F27"},
+  "PON ESTATE 2026":           {bar:"#85B7EB"},
+  "FESR LABORATORI SPORTIVI":  {bar:"#ED93B1"},
+  "POC ACQUISTO DISPOSITIVI":  {bar:"#97C459"}
+};
+const BG={"PNRR DM219 SNODI FORMATIVI":"bp1","PON FORMAZIONE DOCENTI":"bp2","PON ESTATE 2025":"bp3","PON ESTATE 2026":"bp4","FESR LABORATORI SPORTIVI":"bp5","POC ACQUISTO DISPOSITIVI":"bp6"};
+const SCL={"Non iniziato":"sb-ni","In corso":"sb-ic","Completato":"sb-co","In ritardo":"sb-ir"};
+
+// ============================================================
+// DATI_PUBBLICI — sostituisci questo intero blocco quando aggiorni:
+// nella versione di LAVORO clicca "Esporta per pubblicazione",
+// copia il risultato e incollalo qui al posto di tutto il blocco.
+// ============================================================
+const DATI_PUBBLICI=[
+  ["PNRR DM219 SNODI FORMATIVI","Delibere organi collegiali","","","Completato",""],
+  ["PNRR DM219 SNODI FORMATIVI","Presentazione progetto","2026-04-01","2026-04-01","Completato",""],
+  ["PNRR DM219 SNODI FORMATIVI","Quadro economico","2026-05-01","2026-05-01","Non iniziato",""],
+  ["PNRR DM219 SNODI FORMATIVI","Delibere criteri figure professionali","2026-05-01","2026-05-01","Non iniziato",""],
+  ["PNRR DM219 SNODI FORMATIVI","Avvisi","2026-08-01","2026-08-01","Non iniziato",""],
+  ["PNRR DM219 SNODI FORMATIVI","Erogazione corsi","2026-09-01","2026-12-01","Non iniziato",""],
+  ["PNRR DM219 SNODI FORMATIVI","Rendicontazione","2027-01-01","2027-01-01","Non iniziato",""],
+  ["PNRR DM219 SNODI FORMATIVI","Chiusura","2027-02-01","2027-02-01","Non iniziato",""],
+  ["PON FORMAZIONE DOCENTI","Delibere organi collegiali","2026-04-01","2026-04-01","Completato",""],
+  ["PON FORMAZIONE DOCENTI","Presentazione progetto","2026-04-01","2026-04-01","Completato",""],
+  ["PON FORMAZIONE DOCENTI","Quadro economico","2026-05-01","2026-05-01","Non iniziato",""],
+  ["PON FORMAZIONE DOCENTI","Delibere criteri figure professionali","2026-05-01","2026-05-01","Non iniziato",""],
+  ["PON FORMAZIONE DOCENTI","Avvisi","2026-07-01","2027-01-01","Non iniziato",""],
+  ["PON FORMAZIONE DOCENTI","Erogazione corsi","2026-08-01","2027-06-01","Non iniziato",""],
+  ["PON FORMAZIONE DOCENTI","Rendicontazione","2027-07-01","2027-07-01","Non iniziato",""],
+  ["PON FORMAZIONE DOCENTI","Chiusura","2027-07-01","2027-08-01","Non iniziato",""],
+  ["PON ESTATE 2025","Delibere organi collegiali","","","Completato",""],
+  ["PON ESTATE 2025","Presentazione progetto","","","Completato",""],
+  ["PON ESTATE 2025","Quadro economico","","","Completato",""],
+  ["PON ESTATE 2025","Delibere criteri figure professionali","","","Completato",""],
+  ["PON ESTATE 2025","Avvisi","2026-08-01","2026-09-01","Non iniziato",""],
+  ["PON ESTATE 2025","Erogazione corsi","2026-09-01","2026-12-01","Non iniziato",""],
+  ["PON ESTATE 2025","Rendicontazione","2027-01-01","2027-01-01","Non iniziato",""],
+  ["PON ESTATE 2025","Chiusura","2027-01-01","2027-01-01","Non iniziato",""],
+  ["PON ESTATE 2026","Delibere organi collegiali","2026-05-01","2026-05-01","Non iniziato",""],
+  ["PON ESTATE 2026","Presentazione progetto","2026-05-01","2026-05-01","Non iniziato",""],
+  ["PON ESTATE 2026","Quadro economico","2026-09-01","2026-09-01","Non iniziato",""],
+  ["PON ESTATE 2026","Delibere criteri figure professionali","2026-09-01","2026-09-01","Non iniziato",""],
+  ["PON ESTATE 2026","Avvisi","2026-10-01","2026-10-01","Non iniziato",""],
+  ["PON ESTATE 2026","Erogazione corsi","2026-12-01","2027-12-01","Non iniziato",""],
+  ["PON ESTATE 2026","Rendicontazione","2028-01-01","2028-01-01","Non iniziato",""],
+  ["PON ESTATE 2026","Chiusura","2028-02-01","2028-02-01","Non iniziato",""],
+  ["FESR LABORATORI SPORTIVI","Relazione Generale illustrativa","2027-05-01","2027-05-01","Non iniziato",""],
+  ["FESR LABORATORI SPORTIVI","Capitolato tecnico","2027-05-01","2027-05-01","Non iniziato",""],
+  ["FESR LABORATORI SPORTIVI","Documento di Stima economica","2027-05-01","2027-05-01","Non iniziato",""],
+  ["FESR LABORATORI SPORTIVI","Affidamento diretto","2027-06-01","2027-06-01","Non iniziato",""],
+  ["FESR LABORATORI SPORTIVI","Consegna e installazione beni","2027-08-01","2027-08-01","Non iniziato",""],
+  ["FESR LABORATORI SPORTIVI","Verifica conformità","2027-08-01","2027-08-01","Non iniziato",""],
+  ["FESR LABORATORI SPORTIVI","Collaudo","2027-08-01","2027-08-01","Non iniziato",""],
+  ["POC ACQUISTO DISPOSITIVI","Relazione Generale illustrativa","2027-06-01","2027-06-01","Non iniziato",""],
+  ["POC ACQUISTO DISPOSITIVI","Capitolato tecnico","2027-06-01","2027-06-01","Non iniziato",""],
+  ["POC ACQUISTO DISPOSITIVI","Documento di Stima economica","2027-06-01","2027-06-01","Non iniziato",""],
+  ["POC ACQUISTO DISPOSITIVI","Affidamento diretto","2027-07-01","2027-07-01","Non iniziato",""],
+  ["POC ACQUISTO DISPOSITIVI","Consegna e installazione beni","2026-09-01","2026-09-01","Non iniziato",""],
+  ["POC ACQUISTO DISPOSITIVI","Verifica conformità","2026-09-01","2026-09-01","Non iniziato",""],
+  ["POC ACQUISTO DISPOSITIVI","Collaudo","2026-09-01","2026-09-01","Non iniziato",""]
+];
+
+let data=[], collapsed={};
+function loadData(){
+  // Versione pubblica: dati SEMPRE dalla costante DATI_PUBBLICI (niente localStorage)
+  data=DATI_PUBBLICI.map(r=>({proj:r[0],fase:r[1],ini:r[2],scad:r[3],stato:r[4],note:r[5]}));
+  collapsed={};
+}
+function save(){/* no-op: sola lettura */}
+
+
+function buildFilters(){
+  const projs=[...new Set(data.map(d=>d.proj))];
+  const sel=document.getElementById('gFiltProg');
+  projs.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;sel.appendChild(o);});
+}
+
+
+function updateStats(){
+  document.getElementById('st-tot').textContent=data.length;
+  document.getElementById('st-co').textContent=data.filter(r=>r.stato==='Completato').length;
+  document.getElementById('st-ic').textContent=data.filter(r=>r.stato==='In corso').length;
+  document.getElementById('st-ir').textContent=data.filter(r=>r.scad&&r.stato!=='Completato'&&new Date(r.scad)<TODAY).length;
+}
+
+function getRange(){
+  let minD=new Date(TODAY),maxD=new Date(TODAY);
+  data.forEach(d=>{
+    if(d.ini){const dd=new Date(d.ini);if(dd<minD)minD=dd;}
+    if(d.scad){const dd=new Date(d.scad);if(dd>maxD)maxD=dd;}
+  });
+  minD=new Date(minD.getFullYear(),minD.getMonth()-1,1);
+  maxD=new Date(maxD.getFullYear(),maxD.getMonth()+2,0);
+  const months=[];
+  let cur=new Date(minD.getFullYear(),minD.getMonth(),1);
+  while(cur<=maxD){months.push(new Date(cur));cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);}
+  return {minD,maxD,months};
+}
+
+// Calcola la frazione [0..nM] per una data, rispettando il confine dei mesi.
+// endOfDay=true → la data è trattata come fine giornata (per scadenze).
+function dateToFrac(date,months,endOfDay){
+  if(!date) return null;
+  let d=typeof date==='string'?new Date(date+'T00:00:00'):new Date(date);
+  if(endOfDay){d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);}
+  const nM=months.length;
+  if(nM===0) return null;
+  const minD=months[0];
+  const maxD=new Date(months[nM-1].getFullYear(),months[nM-1].getMonth()+1,1);
+  if(d<=minD) return 0;
+  if(d>=maxD) return nM;
+  const y=d.getFullYear(), m=d.getMonth(), day=d.getDate();
+  let mi=-1;
+  for(let i=0;i<months.length;i++){
+    if(months[i].getFullYear()===y && months[i].getMonth()===m){mi=i;break;}
+  }
+  if(mi<0) return null;
+  const daysInMonth=new Date(y,m+1,0).getDate();
+  const frac=(day-1)/daysInMonth;
+  return mi+frac;
+}
+
+function bColor(stato,base){
+  if(stato==='Completato') return '#97C459';
+  if(stato==='In ritardo') return '#E24B4A';
+  if(stato==='In corso') return base;
+  return base+'75';
+}
+
+function renderGantt(){
+  const fp=document.getElementById('gFiltProg').value;
+  const fs=document.getElementById('gFiltStato').value;
+  const {months}=getRange();
+  const nM=months.length;
+
+  const tbl=document.getElementById('gtbl');
+  tbl.innerHTML='';
+
+  // colgroup
+  const cg=document.createElement('colgroup');
+  const c0=document.createElement('col');c0.style.width=CN+'px';cg.appendChild(c0);
+  const c1=document.createElement('col');c1.style.width=CS+'px';cg.appendChild(c1);
+  months.forEach(()=>{const cm=document.createElement('col');cm.style.width=MW+'px';cg.appendChild(cm);});
+  tbl.appendChild(cg);
+
+  // thead
+  const thead=document.createElement('thead');
+  const htr=document.createElement('tr');
+  const thN=document.createElement('th');thN.className='cn';thN.textContent='Progetto / Fase';htr.appendChild(thN);
+  const thS=document.createElement('th');thS.className='cs';thS.textContent='Stato';htr.appendChild(thS);
+  months.forEach(m=>{
+    const th=document.createElement('th');th.className='cm';
+    th.textContent=`${MESI[m.getMonth()]} ${m.getFullYear()}`;
+    htr.appendChild(th);
+  });
+  thead.appendChild(htr);tbl.appendChild(thead);
+
+  // tbody — costruisco righe vuote (senza barre): le barre vanno come overlay dopo la misurazione
+  const tbody=document.createElement('tbody');
+  const projMap=new Map();
+  data.forEach(d=>{if(!projMap.has(d.proj))projMap.set(d.proj,[]);projMap.get(d.proj).push(d);});
+
+  // Salvo i metadati riga per il pass di overlay
+  const rowMeta=[]; // {tr, kind:'proj'|'fase', proj, fasi?, d?, color}
+
+  projMap.forEach((fasi,proj)=>{
+    if(fp&&proj!==fp) return;
+    const filtFasi=fs?fasi.filter(f=>f.stato===fs):fasi;
+    if(fs&&filtFasi.length===0) return;
+
+    const c=PC[proj]||{bar:'#888780'};
+    const isOpen=!collapsed[proj];
+
+    // riga progetto
+    const pTr=document.createElement('tr');
+    pTr.className='gpr';pTr.dataset.proj=proj;
+    const tdN=document.createElement('td');tdN.className='cn';
+    tdN.style.background='#f8f7f4';
+    tdN.innerHTML=`<span class="tog ${isOpen?'open':''}">▶</span> <span class="proj-badge ${BG[proj]||'bp1'}" style="font-size:10px;white-space:normal;line-height:1.4">${proj}</span>`;
+    tdN.addEventListener('click',()=>toggleProj(proj,pTr));
+    pTr.appendChild(tdN);
+    const tdS=document.createElement('td');tdS.className='cs';
+    tdS.style.background='#f8f7f4';
+    tdS.innerHTML=`<span style="font-size:10px;color:#5f5e5a">${fasi.length} att.</span>`;
+    pTr.appendChild(tdS);
+    // Una sola TD che copre tutti i mesi: contiene l'overlay
+    const tdOv=document.createElement('td');
+    tdOv.className='cm-ov';
+    tdOv.colSpan=nM;
+    tdOv.style.cssText='padding:0;position:relative;background:#f8f7f4';
+    pTr.appendChild(tdOv);
+    tbody.appendChild(pTr);
+    rowMeta.push({tr:pTr, td:tdOv, kind:'proj', proj, fasi, color:c.bar});
+
+    // righe fasi
+    filtFasi.forEach(d=>{
+      const sc=SCL[d.stato]||'sb-ni';
+      const fTr=document.createElement('tr');
+      fTr.className='gfr';fTr.dataset.parent=proj;
+      fTr.style.display=isOpen?'':'none';
+      const fN=document.createElement('td');fN.className='cn';
+      fN.style.cssText='background:#fff;padding-left:26px';fN.textContent=d.fase;
+      fTr.appendChild(fN);
+      const fS=document.createElement('td');fS.className='cs';
+      fS.style.cssText='background:#fff;text-align:center';
+      fS.innerHTML=`<span class="sb ${sc}">${d.stato}</span>`;
+      fTr.appendChild(fS);
+      const fOv=document.createElement('td');
+      fOv.className='cm-ov';
+      fOv.colSpan=nM;
+      fOv.style.cssText='padding:0;position:relative;background:#fff';
+      fTr.appendChild(fOv);
+      tbody.appendChild(fTr);
+      rowMeta.push({tr:fTr, td:fOv, kind:'fase', proj, d, color:c.bar});
+    });
+  });
+  tbl.appendChild(tbody);
+
+  // Aggiungo una riga "ghost" nel thead per misurare le posizioni reali delle colonne mese
+  // (uso le th del thead, già renderizzate)
+  // Forza un reflow leggendo offsetWidth, poi misuro
+  requestAnimationFrame(()=>{
+    const ths=thead.querySelectorAll('th.cm');
+    if(ths.length!==nM) return;
+    // Posizione X di ogni colonna mese, relativa al primo th mese
+    const x0=ths[0].getBoundingClientRect().left;
+    const colX=[];   // x sinistra di ogni colonna mese (relativa al primo)
+    const colW=[];   // larghezza reale di ogni colonna mese
+    for(let i=0;i<nM;i++){
+      const r=ths[i].getBoundingClientRect();
+      colX.push(r.left-x0);
+      colW.push(r.width);
+    }
+    // Funzione che converte una frazione [0..nM] in pixel relativi al primo th mese
+    const fracToPx=(f)=>{
+      if(f<=0) return 0;
+      if(f>=nM) return colX[nM-1]+colW[nM-1];
+      const i=Math.floor(f);
+      const r=f-i;
+      return colX[i]+colW[i]*r;
+    };
+    // Oggi
+    const todayFrac=dateToFrac(TODAY,months,false);
+    const todayPx=todayFrac!==null?fracToPx(todayFrac):null;
+
+    // Disegno overlay per ciascuna riga
+    rowMeta.forEach(rm=>{
+      const ov=document.createElement('div');
+      ov.className='bar-ov';
+      rm.td.appendChild(ov);
+      const rowH=rm.tr.getBoundingClientRect().height;
+
+      // Linea "oggi"
+      if(todayPx!==null){
+        const tl=document.createElement('div');tl.className='tday';
+        tl.style.left=todayPx+'px';ov.appendChild(tl);
+      }
+
+      if(rm.kind==='proj'){
+        // Barra riepilogo
+        let pMin=null,pMax=null;
+        rm.fasi.forEach(f=>{
+          if(f.ini){const dd=new Date(f.ini);if(!pMin||dd<pMin)pMin=dd;}
+          if(f.scad){const dd=new Date(f.scad);if(!pMax||dd>pMax)pMax=dd;}
+        });
+        if(pMin&&pMax){
+          const f1=dateToFrac(pMin,months,false);
+          const f2=dateToFrac(pMax,months,true);
+          if(f1!==null&&f2!==null){
+            const px1=fracToPx(f1), px2=fracToPx(f2);
+            const w=Math.max(px2-px1,4);
+            const bar=document.createElement('div');
+            bar.className='bar-abs summary';
+            bar.style.left=px1+'px';
+            bar.style.width=w+'px';
+            bar.style.top=((rowH-8)/2)+'px';
+            bar.style.background=rm.color;
+            ov.appendChild(bar);
+          }
+        }
+      } else {
+        const d=rm.d;
+        if(d.ini&&d.scad){
+          const f1=dateToFrac(d.ini,months,false);
+          const f2=dateToFrac(d.scad,months,true);
+          if(f1!==null&&f2!==null){
+            const px1=fracToPx(f1), px2=fracToPx(f2);
+            const w=Math.max(px2-px1,4);
+            const bar=document.createElement('div');
+            bar.className='bar-abs';
+            bar.style.left=px1+'px';
+            bar.style.width=w+'px';
+            bar.style.top=((rowH-16)/2)+'px';
+            bar.style.background=bColor(d.stato,rm.color);
+            bar.title=`${d.fase}: ${d.ini} → ${d.scad}`;
+            ov.appendChild(bar);
+          }
+        }
+      }
+    });
+  });
+}
+
+function toggleProj(proj,pTr){
+  collapsed[proj]=!collapsed[proj];
+  pTr.querySelector('.tog').classList.toggle('open',!collapsed[proj]);
+  let nx=pTr.nextElementSibling;
+  while(nx&&nx.dataset.parent===proj){
+    nx.style.display=collapsed[proj]?'none':'';
+    nx=nx.nextElementSibling;
+  }
+}
+
+function expandAll(){collapsed={};renderGantt();}
+function collapseAll(){[...new Set(data.map(d=>d.proj))].forEach(p=>collapsed[p]=true);renderGantt();}
+
+function renderAll(){updateStats();renderGantt();}
+
+
+
+function initApp(){
+  loadData();
+  buildFilters();
+  renderAll();
+  document.getElementById('gFiltProg').addEventListener('change',renderGantt);
+  document.getElementById('gFiltStato').addEventListener('change',renderGantt);
+  // Ultimo aggiornamento = data ultima modifica del file HTML (impostata da GitHub/Netlify alla pubblicazione)
+  const lu=document.getElementById('lastUpdate');
+  if(lu){
+    try{
+      const d=new Date(document.lastModified);
+      lu.textContent=d.toLocaleDateString('it-IT',{day:'2-digit',month:'long',year:'numeric'});
+    }catch(e){lu.textContent='—';}
+  }
+}
+
+// Se il gate è stato saltato (utente già autenticato in questa sessione),
+// initApp non è ancora stato chiamato: lo facciamo ora che tutte le funzioni esistono.
+if(window.__skipGate){initApp();}
+</script>
+</body>
+</html>
